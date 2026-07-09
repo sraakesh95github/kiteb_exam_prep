@@ -4,6 +4,7 @@ import certificationTypesRouter from "./certificationTypes";
 import certificationsRouter from "./certifications";
 import questionsRouter from "./questions";
 import choicesRouter from "./choices";
+import flashcardsRouter from "./flashcards";
 
 const router: IRouter = Router();
 
@@ -12,5 +13,6 @@ router.use(certificationTypesRouter);
 router.use(certificationsRouter);
 router.use(questionsRouter);
 router.use(choicesRouter);
+router.use(flashcardsRouter);
 
 export default router;

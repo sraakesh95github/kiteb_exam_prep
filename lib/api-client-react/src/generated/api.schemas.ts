@@ -115,6 +115,44 @@ export interface CreateQuestionBody {
   choices: CreateChoiceBody[];
 }
 
+export interface FlashcardDeckSummary {
+  id: number;
+  name: string;
+  certificationId?: number | null;
+  certificationName?: string | null;
+  isPreset: boolean;
+  cardCount: number;
+  createdAt: string;
+}
+
+export interface Flashcard {
+  id: number;
+  deckId: number;
+  front: string;
+  back: string;
+  createdAt: string;
+}
+
+export interface FlashcardDeckWithCards {
+  id: number;
+  name: string;
+  certificationId?: number | null;
+  certificationName?: string | null;
+  isPreset: boolean;
+  createdAt: string;
+  cards: Flashcard[];
+}
+
+export interface CreateFlashcardDeckBody {
+  name: string;
+  certificationId?: number | null;
+}
+
+export interface CreateFlashcardBody {
+  front: string;
+  back: string;
+}
+
 export type ListCertificationsParams = {
 typeId?: number;
 };

@@ -38,6 +38,10 @@ function NativeTabLayout({ isAdmin }: { isAdmin: boolean }) {
         <Icon sf={{ default: "book", selected: "book.fill" }} />
         <Label>Certifications</Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="flashcards">
+        <Icon sf={{ default: "rectangle.stack", selected: "rectangle.stack.fill" }} />
+        <Label>Flashcards</Label>
+      </NativeTabs.Trigger>
       {isAdmin && (
         <NativeTabs.Trigger name="manage">
           <Icon sf={{ default: "plus.circle", selected: "plus.circle.fill" }} />
@@ -100,6 +104,18 @@ function ClassicTabLayout({ isAdmin }: { isAdmin: boolean }) {
               <SymbolView name="book" tintColor={color} size={24} />
             ) : (
               <Feather name="book-open" size={22} color={color} />
+            ),
+        }}
+      />
+      <Tabs.Screen
+        name="flashcards"
+        options={{
+          title: "Flashcards",
+          tabBarIcon: ({ color }) =>
+            isIOS ? (
+              <SymbolView name="rectangle.stack" tintColor={color} size={24} />
+            ) : (
+              <Feather name="layers" size={22} color={color} />
             ),
         }}
       />

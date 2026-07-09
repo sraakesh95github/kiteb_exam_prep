@@ -18,6 +18,10 @@ tags:
     description: Question operations
   - name: choices
     description: Answer choice operations
+  - name: flashcardDecks
+    description: Flashcard deck operations
+  - name: flashcards
+    description: Flashcard operations
 paths:
   /healthz:
     get:
@@ -325,6 +329,122 @@ paths:
         "204":
           description: Deleted
 
+  /flashcard-decks:
+    get:
+      operationId: listFlashcardDecks
+      tags: [flashcardDecks]
+      summary: List all flashcard decks
+      responses:
+        "200":
+          description: List of flashcard decks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FlashcardDeckSummary"
+    post:
+      operationId: createFlashcardDeck
+      tags: [flashcardDecks]
+      summary: Create a custom flashcard deck
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFlashcardDeckBody"
+      responses:
+        "201":
+          description: Created flashcard deck
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FlashcardDeckSummary"
+
+  /flashcard-decks/{id}:
+    get:
+      operationId: getFlashcardDeck
+      tags: [flashcardDecks]
+      summary: Get a flashcard deck with all its cards
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Flashcard deck with cards
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FlashcardDeckWithCards"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteFlashcardDeck
+      tags: [flashcardDecks]
+      summary: Delete a flashcard deck
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "403":
+          description: Cannot delete preset deck
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /flashcard-decks/{id}/cards:
+    post:
+      operationId: createFlashcard
+      tags: [flashcards]
+      summary: Add a card to a flashcard deck
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFlashcardBody"
+      responses:
+        "201":
+          description: Created flashcard
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Flashcard"
+
+  /flashcard-cards/{id}:
+    delete:
+      operationId: deleteFlashcard
+      tags: [flashcards]
+      summary: Delete a flashcard
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
 components:
   schemas:
     HealthStatus:
@@ -539,3 +659,99 @@ components:
         - choiceText
         - isCorrect
         - reasoning
+
+    FlashcardDeckSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        certificationId:
+          type: integer
+          nullable: true
+        certificationName:
+          type: string
+          nullable: true
+        isPreset:
+          type: boolean
+        cardCount:
+          type: integer
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - isPreset
+        - cardCount
+        - createdAt
+
+    FlashcardDeckWithCards:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        certificationId:
+          type: integer
+          nullable: true
+        certificationName:
+          type: string
+          nullable: true
+        isPreset:
+          type: boolean
+        createdAt:
+          type: string
+        cards:
+          type: array
+          items:
+            $ref: "#/components/schemas/Flashcard"
+      required:
+        - id
+        - name
+        - isPreset
+        - createdAt
+        - cards
+
+    Flashcard:
+      type: object
+      properties:
+        id:
+          type: integer
+        deckId:
+          type: integer
+        front:
+          type: string
+        back:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - deckId
+        - front
+        - back
+        - createdAt
+
+    CreateFlashcardDeckBody:
+      type: object
+      properties:
+        name:
+          type: string
+        certificationId:
+          type: integer
+          nullable: true
+      required:
+        - name
+
+    CreateFlashcardBody:
+      type: object
+      properties:
+        front:
+          type: string
+        back:
+          type: string
+      required:
+        - front
+        - back

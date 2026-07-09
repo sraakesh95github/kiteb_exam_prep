@@ -258,3 +258,102 @@ export const DeleteChoiceParams = zod.object({
 })
 
 export const DeleteChoiceResponse = zod.void()
+
+
+/**
+ * @summary List all flashcard decks
+ */
+export const ListFlashcardDecksResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "certificationId": zod.number().nullish(),
+  "certificationName": zod.string().nullish(),
+  "isPreset": zod.boolean(),
+  "cardCount": zod.number(),
+  "createdAt": zod.string()
+})
+export const ListFlashcardDecksResponse = zod.array(ListFlashcardDecksResponseItem)
+
+
+/**
+ * @summary Create a custom flashcard deck
+ */
+export const CreateFlashcardDeckBody = zod.object({
+  "name": zod.string(),
+  "certificationId": zod.number().nullish()
+})
+
+export const CreateFlashcardDeckResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "certificationId": zod.number().nullish(),
+  "certificationName": zod.string().nullish(),
+  "isPreset": zod.boolean(),
+  "cardCount": zod.number(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Get a flashcard deck with all its cards
+ */
+export const GetFlashcardDeckParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetFlashcardDeckResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "certificationId": zod.number().nullish(),
+  "certificationName": zod.string().nullish(),
+  "isPreset": zod.boolean(),
+  "createdAt": zod.string(),
+  "cards": zod.array(zod.object({
+  "id": zod.number(),
+  "deckId": zod.number(),
+  "front": zod.string(),
+  "back": zod.string(),
+  "createdAt": zod.string()
+}))
+})
+
+
+/**
+ * @summary Delete a flashcard deck
+ */
+export const DeleteFlashcardDeckParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteFlashcardDeckResponse = zod.void()
+
+
+/**
+ * @summary Add a card to a flashcard deck
+ */
+export const CreateFlashcardParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const CreateFlashcardBody = zod.object({
+  "front": zod.string(),
+  "back": zod.string()
+})
+
+export const CreateFlashcardResponse = zod.object({
+  "id": zod.number(),
+  "deckId": zod.number(),
+  "front": zod.string(),
+  "back": zod.string(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Delete a flashcard
+ */
+export const DeleteFlashcardParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteFlashcardResponse = zod.void()

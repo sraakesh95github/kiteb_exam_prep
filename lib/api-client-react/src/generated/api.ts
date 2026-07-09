@@ -28,8 +28,13 @@ import type {
   CreateCertificationBody,
   CreateCertificationTypeBody,
   CreateChoiceBody,
+  CreateFlashcardBody,
+  CreateFlashcardDeckBody,
   CreateQuestionBody,
   ErrorResponse,
+  Flashcard,
+  FlashcardDeckSummary,
+  FlashcardDeckWithCards,
   HealthStatus,
   ListCertificationsParams,
   Question,
@@ -1254,5 +1259,444 @@ export const useDeleteChoice = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getDeleteChoiceMutationOptions(options));
+    }
+
+export const getListFlashcardDecksUrl = () => {
+
+
+
+
+  return `/api/flashcard-decks`
+}
+
+/**
+ * @summary List all flashcard decks
+ */
+export const listFlashcardDecks = async ( options?: RequestInit): Promise<FlashcardDeckSummary[]> => {
+
+  return customFetch<FlashcardDeckSummary[]>(getListFlashcardDecksUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListFlashcardDecksQueryKey = () => {
+    return [
+    `/api/flashcard-decks`
+    ] as const;
+    }
+
+
+export const getListFlashcardDecksQueryOptions = <TData = Awaited<ReturnType<typeof listFlashcardDecks>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listFlashcardDecks>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListFlashcardDecksQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listFlashcardDecks>>> = ({ signal }) => listFlashcardDecks({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listFlashcardDecks>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListFlashcardDecksQueryResult = NonNullable<Awaited<ReturnType<typeof listFlashcardDecks>>>
+export type ListFlashcardDecksQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all flashcard decks
+ */
+
+export function useListFlashcardDecks<TData = Awaited<ReturnType<typeof listFlashcardDecks>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listFlashcardDecks>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListFlashcardDecksQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateFlashcardDeckUrl = () => {
+
+
+
+
+  return `/api/flashcard-decks`
+}
+
+/**
+ * @summary Create a custom flashcard deck
+ */
+export const createFlashcardDeck = async (createFlashcardDeckBody: CreateFlashcardDeckBody, options?: RequestInit): Promise<FlashcardDeckSummary> => {
+
+  return customFetch<FlashcardDeckSummary>(getCreateFlashcardDeckUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(createFlashcardDeckBody)
+  }
+);}
+
+
+
+
+
+export const getCreateFlashcardDeckMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createFlashcardDeck>>, TError,{data: BodyType<CreateFlashcardDeckBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createFlashcardDeck>>, TError,{data: BodyType<CreateFlashcardDeckBody>}, TContext> => {
+
+const mutationKey = ['createFlashcardDeck'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createFlashcardDeck>>, {data: BodyType<CreateFlashcardDeckBody>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createFlashcardDeck(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateFlashcardDeckMutationResult = NonNullable<Awaited<ReturnType<typeof createFlashcardDeck>>>
+    export type CreateFlashcardDeckMutationBody = BodyType<CreateFlashcardDeckBody>
+    export type CreateFlashcardDeckMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Create a custom flashcard deck
+ */
+export const useCreateFlashcardDeck = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createFlashcardDeck>>, TError,{data: BodyType<CreateFlashcardDeckBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createFlashcardDeck>>,
+        TError,
+        {data: BodyType<CreateFlashcardDeckBody>},
+        TContext
+      > => {
+      return useMutation(getCreateFlashcardDeckMutationOptions(options));
+    }
+
+export const getGetFlashcardDeckUrl = (id: number,) => {
+
+
+
+
+  return `/api/flashcard-decks/${id}`
+}
+
+/**
+ * @summary Get a flashcard deck with all its cards
+ */
+export const getFlashcardDeck = async (id: number, options?: RequestInit): Promise<FlashcardDeckWithCards> => {
+
+  return customFetch<FlashcardDeckWithCards>(getGetFlashcardDeckUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFlashcardDeckQueryKey = (id: number,) => {
+    return [
+    `/api/flashcard-decks/${id}`
+    ] as const;
+    }
+
+
+export const getGetFlashcardDeckQueryOptions = <TData = Awaited<ReturnType<typeof getFlashcardDeck>>, TError = ErrorType<ErrorResponse>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFlashcardDeck>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFlashcardDeckQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFlashcardDeck>>> = ({ signal }) => getFlashcardDeck(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFlashcardDeck>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetFlashcardDeckQueryResult = NonNullable<Awaited<ReturnType<typeof getFlashcardDeck>>>
+export type GetFlashcardDeckQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Get a flashcard deck with all its cards
+ */
+
+export function useGetFlashcardDeck<TData = Awaited<ReturnType<typeof getFlashcardDeck>>, TError = ErrorType<ErrorResponse>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFlashcardDeck>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetFlashcardDeckQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getDeleteFlashcardDeckUrl = (id: number,) => {
+
+
+
+
+  return `/api/flashcard-decks/${id}`
+}
+
+/**
+ * @summary Delete a flashcard deck
+ */
+export const deleteFlashcardDeck = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteFlashcardDeckUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteFlashcardDeckMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteFlashcardDeck>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteFlashcardDeck>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteFlashcardDeck'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteFlashcardDeck>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteFlashcardDeck(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteFlashcardDeckMutationResult = NonNullable<Awaited<ReturnType<typeof deleteFlashcardDeck>>>
+
+    export type DeleteFlashcardDeckMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Delete a flashcard deck
+ */
+export const useDeleteFlashcardDeck = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteFlashcardDeck>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteFlashcardDeck>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteFlashcardDeckMutationOptions(options));
+    }
+
+export const getCreateFlashcardUrl = (id: number,) => {
+
+
+
+
+  return `/api/flashcard-decks/${id}/cards`
+}
+
+/**
+ * @summary Add a card to a flashcard deck
+ */
+export const createFlashcard = async (id: number,
+    createFlashcardBody: CreateFlashcardBody, options?: RequestInit): Promise<Flashcard> => {
+
+  return customFetch<Flashcard>(getCreateFlashcardUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(createFlashcardBody)
+  }
+);}
+
+
+
+
+
+export const getCreateFlashcardMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createFlashcard>>, TError,{id: number;data: BodyType<CreateFlashcardBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createFlashcard>>, TError,{id: number;data: BodyType<CreateFlashcardBody>}, TContext> => {
+
+const mutationKey = ['createFlashcard'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createFlashcard>>, {id: number;data: BodyType<CreateFlashcardBody>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  createFlashcard(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateFlashcardMutationResult = NonNullable<Awaited<ReturnType<typeof createFlashcard>>>
+    export type CreateFlashcardMutationBody = BodyType<CreateFlashcardBody>
+    export type CreateFlashcardMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Add a card to a flashcard deck
+ */
+export const useCreateFlashcard = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createFlashcard>>, TError,{id: number;data: BodyType<CreateFlashcardBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createFlashcard>>,
+        TError,
+        {id: number;data: BodyType<CreateFlashcardBody>},
+        TContext
+      > => {
+      return useMutation(getCreateFlashcardMutationOptions(options));
+    }
+
+export const getDeleteFlashcardUrl = (id: number,) => {
+
+
+
+
+  return `/api/flashcard-cards/${id}`
+}
+
+/**
+ * @summary Delete a flashcard
+ */
+export const deleteFlashcard = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteFlashcardUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteFlashcardMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteFlashcard>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteFlashcard>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteFlashcard'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteFlashcard>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteFlashcard(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteFlashcardMutationResult = NonNullable<Awaited<ReturnType<typeof deleteFlashcard>>>
+
+    export type DeleteFlashcardMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Delete a flashcard
+ */
+export const useDeleteFlashcard = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteFlashcard>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteFlashcard>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteFlashcardMutationOptions(options));
     }
 
