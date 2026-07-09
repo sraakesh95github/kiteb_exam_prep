@@ -1,0 +1,3 @@
+- [Drizzle date serialization](drizzle-date-serialization.md) — Drizzle returns `createdAt` as `Date`; Zod expects string — always `ser()` rows before `.parse()`.
+- [Orval zod config](orval-zod-config.md) — zod client needs absolute `target` path, `mode: "single"`, no `schemas` key; barrel `index.ts` must only re-export `./generated/api`.
+- [Expo mutation calling convention](expo-mutation-convention.md) — Orval-generated mutations wrap body as `{ data: ... }`, not passed directly; query hooks need explicit `queryKey` in options.

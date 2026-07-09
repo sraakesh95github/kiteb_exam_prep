@@ -3,20 +3,27 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Exam Prep API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: certificationTypes
+    description: Certification type operations
+  - name: certifications
+    description: Certification operations
+  - name: questions
+    description: Question operations
+  - name: choices
+    description: Answer choice operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +31,300 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /certification-types:
+    get:
+      operationId: listCertificationTypes
+      tags: [certificationTypes]
+      summary: List all certification types
+      responses:
+        "200":
+          description: List of certification types
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CertificationType"
+    post:
+      operationId: createCertificationType
+      tags: [certificationTypes]
+      summary: Create a certification type
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCertificationTypeBody"
+      responses:
+        "201":
+          description: Created certification type
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CertificationType"
+
+  /certification-types/{id}:
+    get:
+      operationId: getCertificationType
+      tags: [certificationTypes]
+      summary: Get a certification type by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Certification type
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CertificationType"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteCertificationType
+      tags: [certificationTypes]
+      summary: Delete a certification type
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /certifications:
+    get:
+      operationId: listCertifications
+      tags: [certifications]
+      summary: List all certifications
+      parameters:
+        - name: typeId
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of certifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CertificationWithType"
+    post:
+      operationId: createCertification
+      tags: [certifications]
+      summary: Create a certification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCertificationBody"
+      responses:
+        "201":
+          description: Created certification
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Certification"
+
+  /certifications/{id}:
+    get:
+      operationId: getCertification
+      tags: [certifications]
+      summary: Get a certification by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Certification
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CertificationWithType"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteCertification
+      tags: [certifications]
+      summary: Delete a certification
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /certifications/{id}/stats:
+    get:
+      operationId: getCertificationStats
+      tags: [certifications]
+      summary: Get stats for a certification
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Certification stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CertificationStats"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /certifications/{id}/questions:
+    get:
+      operationId: listQuestions
+      tags: [questions]
+      summary: List all questions for a certification
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of questions with choices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/QuestionWithChoices"
+    post:
+      operationId: createQuestion
+      tags: [questions]
+      summary: Create a question for a certification
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateQuestionBody"
+      responses:
+        "201":
+          description: Created question
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Question"
+
+  /questions/{id}:
+    get:
+      operationId: getQuestion
+      tags: [questions]
+      summary: Get a question with its choices
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Question with choices
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuestionWithChoices"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteQuestion
+      tags: [questions]
+      summary: Delete a question
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /questions/{id}/choices:
+    post:
+      operationId: createChoice
+      tags: [choices]
+      summary: Add an answer choice to a question
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateChoiceBody"
+      responses:
+        "201":
+          description: Created choice
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnswerChoice"
+
+  /choices/{id}:
+    delete:
+      operationId: deleteChoice
+      tags: [choices]
+      summary: Delete an answer choice
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +335,207 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    CertificationType:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - createdAt
+
+    CreateCertificationTypeBody:
+      type: object
+      properties:
+        name:
+          type: string
+      required:
+        - name
+
+    Certification:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        certificationTypeId:
+          type: integer
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - certificationTypeId
+        - createdAt
+
+    CertificationWithType:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        certificationTypeId:
+          type: integer
+        createdAt:
+          type: string
+        certificationTypeName:
+          type: string
+      required:
+        - id
+        - name
+        - certificationTypeId
+        - createdAt
+        - certificationTypeName
+
+    CertificationStats:
+      type: object
+      properties:
+        certificationId:
+          type: integer
+        totalQuestions:
+          type: integer
+        singleChoiceCount:
+          type: integer
+        multiChoiceCount:
+          type: integer
+      required:
+        - certificationId
+        - totalQuestions
+        - singleChoiceCount
+        - multiChoiceCount
+
+    CreateCertificationBody:
+      type: object
+      properties:
+        name:
+          type: string
+        certificationTypeId:
+          type: integer
+      required:
+        - name
+        - certificationTypeId
+
+    Question:
+      type: object
+      properties:
+        id:
+          type: integer
+        certificationId:
+          type: integer
+        questionText:
+          type: string
+        questionType:
+          type: string
+          enum: [single, multi]
+        explanation:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - certificationId
+        - questionText
+        - questionType
+        - explanation
+        - createdAt
+
+    QuestionWithChoices:
+      type: object
+      properties:
+        id:
+          type: integer
+        certificationId:
+          type: integer
+        questionText:
+          type: string
+        questionType:
+          type: string
+          enum: [single, multi]
+        explanation:
+          type: string
+        createdAt:
+          type: string
+        choices:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnswerChoice"
+      required:
+        - id
+        - certificationId
+        - questionText
+        - questionType
+        - explanation
+        - createdAt
+        - choices
+
+    AnswerChoice:
+      type: object
+      properties:
+        id:
+          type: integer
+        questionId:
+          type: integer
+        choiceText:
+          type: string
+        isCorrect:
+          type: boolean
+        reasoning:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - questionId
+        - choiceText
+        - isCorrect
+        - reasoning
+        - createdAt
+
+    CreateQuestionBody:
+      type: object
+      properties:
+        questionText:
+          type: string
+        questionType:
+          type: string
+          enum: [single, multi]
+        explanation:
+          type: string
+        choices:
+          type: array
+          items:
+            $ref: "#/components/schemas/CreateChoiceBody"
+      required:
+        - questionText
+        - questionType
+        - explanation
+        - choices
+
+    CreateChoiceBody:
+      type: object
+      properties:
+        choiceText:
+          type: string
+        isCorrect:
+          type: boolean
+        reasoning:
+          type: string
+      required:
+        - choiceText
+        - isCorrect
+        - reasoning
