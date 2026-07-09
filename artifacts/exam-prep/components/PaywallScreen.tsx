@@ -108,7 +108,7 @@ export function PaywallScreen({ onClose, onSuccess }: { onClose?: () => void; on
         <View style={[styles.iconCircle, { backgroundColor: colors.primary + "18" }]}>
           <Feather name="award" size={40} color={colors.primary} />
         </View>
-        <Text style={[styles.title, { color: colors.foreground }]}>Shaghaf ExamPrep Pro</Text>
+        <Text style={[styles.title, { color: colors.foreground }]}>Kiteb ExamPrep Pro</Text>
         <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
           Pass your certification on the first try
         </Text>

@@ -271,7 +271,7 @@ export default function AccountScreen() {
             </View>
             <View style={styles.menuLabel}>
               <Text style={[styles.menuRowTitle, { color: colors.foreground }]}>
-                {subLoading ? "Checking..." : isSubscribed ? "Shaghaf ExamPrep Pro" : "Free Plan"}
+                {subLoading ? "Checking..." : isSubscribed ? "Kiteb ExamPrep Pro" : "Free Plan"}
               </Text>
               <Text style={[styles.menuRowValue, { color: colors.mutedForeground }]}>
                 {isSubscribed ? "Active subscription" : "Flashcards only · Upgrade for quizzes"}
@@ -332,7 +332,7 @@ export default function AccountScreen() {
               <Feather name="book-open" size={16} color={colors.primary} />
             </View>
             <View style={styles.menuLabel}>
-              <Text style={[styles.menuRowTitle, { color: colors.foreground }]}>Shaghaf ExamPrep</Text>
+              <Text style={[styles.menuRowTitle, { color: colors.foreground }]}>Kiteb ExamPrep</Text>
               <Text style={[styles.menuRowValue, { color: colors.mutedForeground }]}>Version 1.0</Text>
             </View>
           </View>
