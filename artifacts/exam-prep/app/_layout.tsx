@@ -16,6 +16,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { SubscriptionProvider } from "@/contexts/SubscriptionContext";
 import { setBaseUrl } from "@workspace/api-client-react";
 
 setBaseUrl(`https://${process.env.EXPO_PUBLIC_DOMAIN}`);
@@ -54,6 +55,8 @@ function RootLayoutNav() {
         <Stack.Screen name="exam/[certId]" options={{ headerShown: false, presentation: "fullScreenModal" }} />
         <Stack.Screen name="result" options={{ headerShown: false, presentation: "fullScreenModal" }} />
         <Stack.Screen name="flashcards/[deckId]" options={{ headerShown: false }} />
+        <Stack.Screen name="practice/[certId]" options={{ headerShown: false, presentation: "fullScreenModal" }} />
+        <Stack.Screen name="paywall" options={{ headerShown: false, presentation: "fullScreenModal" }} />
       </Stack>
     </AuthGuard>
   );
@@ -81,11 +84,13 @@ export default function RootLayout() {
         <SafeAreaProvider>
           <ErrorBoundary>
             <QueryClientProvider client={queryClient}>
-              <GestureHandlerRootView>
-                <KeyboardProvider>
-                  <RootLayoutNav />
-                </KeyboardProvider>
-              </GestureHandlerRootView>
+              <SubscriptionProvider>
+                <GestureHandlerRootView>
+                  <KeyboardProvider>
+                    <RootLayoutNav />
+                  </KeyboardProvider>
+                </GestureHandlerRootView>
+              </SubscriptionProvider>
             </QueryClientProvider>
           </ErrorBoundary>
         </SafeAreaProvider>

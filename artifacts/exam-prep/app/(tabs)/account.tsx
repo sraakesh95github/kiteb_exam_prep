@@ -11,12 +11,16 @@ import {
   Modal,
   KeyboardAvoidingView,
   ActivityIndicator,
+  Linking,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { useUser, useAuth } from "@clerk/expo";
 import { useRouter } from "expo-router";
 import { useColors } from "@/hooks/useColors";
+import { useSubscription } from "@/contexts/SubscriptionContext";
+import { useCreatePortalSession } from "@workspace/api-client-react";
+import { PaywallScreen } from "@/components/PaywallScreen";
 
 function InitialsAvatar({ name, email, size = 72 }: { name: string; email: string; size?: number }) {
   const colors = useColors();
@@ -118,6 +122,11 @@ export default function AccountScreen() {
   const { user, isLoaded } = useUser();
   const { signOut } = useAuth();
   const [showEditName, setShowEditName] = useState(false);
+  const [showPaywall, setShowPaywall] = useState(false);
+  const [portalLoading, setPortalLoading] = useState(false);
+
+  const { isSubscribed, isLoading: subLoading, refetch: refetchSub } = useSubscription();
+  const { mutateAsync: createPortal } = useCreatePortalSession();
 
   const topPad = isWeb ? 67 : insets.top;
   const bottomPad = isWeb ? 34 : insets.bottom;
@@ -154,6 +163,21 @@ export default function AccountScreen() {
     const first = parts[0];
     const last = parts.slice(1).join(" ") || undefined;
     await user.update({ firstName: first, ...(last ? { lastName: last } : {}) });
+  };
+
+  const handleManageBilling = async () => {
+    setPortalLoading(true);
+    try {
+      const result = await createPortal({});
+      if (result.url) {
+        await Linking.openURL(result.url);
+        setTimeout(() => refetchSub(), 2000);
+      }
+    } catch {
+      Alert.alert("Error", "Could not open billing portal. Please try again.");
+    } finally {
+      setPortalLoading(false);
+    }
   };
 
   return (
@@ -234,6 +258,68 @@ export default function AccountScreen() {
           </View>
         </View>
 
+        {/* Section: Subscription */}
+        <View style={styles.sectionHeader}>
+          <View style={[styles.groupDot, { backgroundColor: "#f59e0b" }]} />
+          <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>SUBSCRIPTION</Text>
+        </View>
+
+        <View style={[styles.menuCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <View style={styles.menuRow}>
+            <View style={[styles.menuIconWrap, { backgroundColor: isSubscribed ? "#16a34a18" : colors.secondary }]}>
+              <Feather name="award" size={16} color={isSubscribed ? "#16a34a" : colors.mutedForeground} />
+            </View>
+            <View style={styles.menuLabel}>
+              <Text style={[styles.menuRowTitle, { color: colors.foreground }]}>
+                {subLoading ? "Checking..." : isSubscribed ? "ExamPrep Pro" : "Free Plan"}
+              </Text>
+              <Text style={[styles.menuRowValue, { color: colors.mutedForeground }]}>
+                {isSubscribed ? "Active subscription" : "Flashcards only · Upgrade for quizzes"}
+              </Text>
+            </View>
+            {subLoading && <ActivityIndicator size="small" color={colors.primary} />}
+          </View>
+
+          <View style={[styles.menuSeparator, { backgroundColor: colors.border }]} />
+
+          {isSubscribed ? (
+            <TouchableOpacity
+              style={styles.menuRow}
+              onPress={handleManageBilling}
+              activeOpacity={0.7}
+              disabled={portalLoading}
+            >
+              <View style={[styles.menuIconWrap, { backgroundColor: colors.secondary }]}>
+                <Feather name="credit-card" size={16} color={colors.primary} />
+              </View>
+              <View style={styles.menuLabel}>
+                <Text style={[styles.menuRowTitle, { color: colors.foreground }]}>Manage Billing</Text>
+                <Text style={[styles.menuRowValue, { color: colors.mutedForeground }]}>Cancel or change plan</Text>
+              </View>
+              {portalLoading ? (
+                <ActivityIndicator size="small" color={colors.primary} />
+              ) : (
+                <Feather name="external-link" size={16} color={colors.mutedForeground} />
+              )}
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity
+              style={styles.menuRow}
+              onPress={() => setShowPaywall(true)}
+              activeOpacity={0.7}
+            >
+              <View style={[styles.menuIconWrap, { backgroundColor: colors.primary + "18" }]}>
+                <Feather name="zap" size={16} color={colors.primary} />
+              </View>
+              <View style={styles.menuLabel}>
+                <Text style={[styles.menuRowTitle, { color: colors.primary }]}>Upgrade to Pro</Text>
+                <Text style={[styles.menuRowValue, { color: colors.mutedForeground }]}>From $5/month</Text>
+              </View>
+              <Feather name="chevron-right" size={18} color={colors.primary} />
+            </TouchableOpacity>
+          )}
+        </View>
+
         {/* Section: App */}
         <View style={styles.sectionHeader}>
           <View style={[styles.groupDot, { backgroundColor: colors.secondary }]} />
@@ -286,6 +372,13 @@ export default function AccountScreen() {
         onClose={() => setShowEditName(false)}
         onSave={handleSaveName}
       />
+
+      <Modal visible={showPaywall} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowPaywall(false)}>
+        <PaywallScreen
+          onClose={() => setShowPaywall(false)}
+          onSuccess={() => { setShowPaywall(false); refetchSub(); }}
+        />
+      </Modal>
     </View>
   );
 }

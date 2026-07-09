@@ -22,6 +22,8 @@ tags:
     description: Flashcard deck operations
   - name: flashcards
     description: Flashcard operations
+  - name: subscription
+    description: Subscription and billing operations
 paths:
   /healthz:
     get:
@@ -445,6 +447,70 @@ paths:
         "204":
           description: Deleted
 
+  /subscription/plans:
+    get:
+      operationId: listSubscriptionPlans
+      tags: [subscription]
+      summary: List available subscription plans
+      responses:
+        "200":
+          description: List of plans
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListPlansResponse"
+
+  /subscription/status:
+    get:
+      operationId: getSubscriptionStatus
+      tags: [subscription]
+      summary: Get current user's subscription status
+      responses:
+        "200":
+          description: Subscription status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubscriptionStatusResponse"
+        "401":
+          description: Unauthorized
+
+  /subscription/checkout:
+    post:
+      operationId: createCheckoutSession
+      tags: [subscription]
+      summary: Create a Stripe checkout session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCheckoutBody"
+      responses:
+        "200":
+          description: Checkout session URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutResponse"
+        "401":
+          description: Unauthorized
+
+  /subscription/portal:
+    post:
+      operationId: createPortalSession
+      tags: [subscription]
+      summary: Create a Stripe billing portal session
+      responses:
+        "200":
+          description: Portal session URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortalResponse"
+        "401":
+          description: Unauthorized
+
 components:
   schemas:
     HealthStatus:
@@ -755,3 +821,77 @@ components:
       required:
         - front
         - back
+
+    SubscriptionPlan:
+      type: object
+      properties:
+        priceId:
+          type: string
+        nickname:
+          type: string
+        unitAmount:
+          type: integer
+          nullable: true
+        currency:
+          type: string
+        interval:
+          type: string
+          nullable: true
+        intervalCount:
+          type: integer
+          nullable: true
+      required:
+        - priceId
+        - nickname
+        - currency
+
+    ListPlansResponse:
+      type: object
+      properties:
+        plans:
+          type: array
+          items:
+            $ref: "#/components/schemas/SubscriptionPlan"
+      required:
+        - plans
+
+    SubscriptionStatusResponse:
+      type: object
+      properties:
+        active:
+          type: boolean
+        subscriptionId:
+          type: string
+          nullable: true
+        currentPeriodEnd:
+          type: string
+          nullable: true
+      required:
+        - active
+
+    CreateCheckoutBody:
+      type: object
+      properties:
+        priceId:
+          type: string
+        email:
+          type: string
+      required:
+        - priceId
+
+    CheckoutResponse:
+      type: object
+      properties:
+        url:
+          type: string
+          nullable: true
+      required:
+        - url
+
+    PortalResponse:
+      type: object
+      properties:
+        url:
+          type: string
+      required:
+        - url

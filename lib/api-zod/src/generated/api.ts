@@ -357,3 +357,49 @@ export const DeleteFlashcardParams = zod.object({
 })
 
 export const DeleteFlashcardResponse = zod.void()
+
+
+/**
+ * @summary List available subscription plans
+ */
+export const ListSubscriptionPlansResponse = zod.object({
+  "plans": zod.array(zod.object({
+  "priceId": zod.string(),
+  "nickname": zod.string(),
+  "unitAmount": zod.number().nullish(),
+  "currency": zod.string(),
+  "interval": zod.string().nullish(),
+  "intervalCount": zod.number().nullish()
+}))
+})
+
+
+/**
+ * @summary Get current user's subscription status
+ */
+export const GetSubscriptionStatusResponse = zod.object({
+  "active": zod.boolean(),
+  "subscriptionId": zod.string().nullish(),
+  "currentPeriodEnd": zod.string().nullish()
+})
+
+
+/**
+ * @summary Create a Stripe checkout session
+ */
+export const CreateCheckoutSessionBody = zod.object({
+  "priceId": zod.string(),
+  "email": zod.string().optional()
+})
+
+export const CreateCheckoutSessionResponse = zod.object({
+  "url": zod.string().nullable()
+})
+
+
+/**
+ * @summary Create a Stripe billing portal session
+ */
+export const CreatePortalSessionResponse = zod.object({
+  "url": zod.string()
+})

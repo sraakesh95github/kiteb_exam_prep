@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Platform,
+  Modal,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -18,6 +19,8 @@ import {
   useGetCertificationStats,
   getGetCertificationStatsQueryKey,
 } from "@workspace/api-client-react";
+import { useSubscription } from "@/contexts/SubscriptionContext";
+import { PaywallScreen } from "@/components/PaywallScreen";
 
 type CertWithType = {
   id: number;
@@ -30,44 +33,88 @@ type CertWithType = {
 function CertCard({ cert }: { cert: CertWithType }) {
   const colors = useColors();
   const router = useRouter();
+  const { isSubscribed } = useSubscription();
+  const [showPaywall, setShowPaywall] = React.useState(false);
   const { data: stats } = useGetCertificationStats(cert.id, {
     query: { enabled: !!cert.id, queryKey: getGetCertificationStatsQueryKey(cert.id) },
   });
 
+  const handleExam = () => {
+    if (!isSubscribed) {
+      setShowPaywall(true);
+      return;
+    }
+    router.push(`/exam/${cert.id}` as any);
+  };
+
+  const handlePractice = () => {
+    if (!isSubscribed) {
+      setShowPaywall(true);
+      return;
+    }
+    router.push({ pathname: "/practice/[certId]", params: { certId: cert.id, certName: cert.name } } as any);
+  };
+
   return (
-    <TouchableOpacity
-      style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}
-      onPress={() => router.push(`/exam/${cert.id}`)}
-      activeOpacity={0.75}
-    >
-      <View style={styles.cardContent}>
-        <View style={styles.cardLeft}>
-          <Text style={[styles.certName, { color: colors.foreground }]} numberOfLines={2}>
-            {cert.name}
-          </Text>
-          <View style={[styles.typeBadge, { backgroundColor: colors.secondary }]}>
-            <Text style={[styles.typeText, { color: colors.secondaryForeground }]} numberOfLines={1}>
-              {cert.certificationTypeName}
+    <>
+      <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
+        <View style={styles.cardHeader}>
+          <View style={styles.cardLeft}>
+            <Text style={[styles.certName, { color: colors.foreground }]} numberOfLines={2}>
+              {cert.name}
             </Text>
-          </View>
-        </View>
-        <View style={styles.cardRight}>
-          {stats ? (
-            <View style={styles.statsBlock}>
-              <Text style={[styles.statNumber, { color: colors.primary }]}>
-                {stats.totalQuestions}
-              </Text>
-              <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>
-                {stats.totalQuestions === 1 ? "question" : "questions"}
+            <View style={[styles.typeBadge, { backgroundColor: colors.secondary }]}>
+              <Text style={[styles.typeText, { color: colors.secondaryForeground }]} numberOfLines={1}>
+                {cert.certificationTypeName}
               </Text>
             </View>
-          ) : (
-            <ActivityIndicator size="small" color={colors.primary} />
-          )}
-          <Feather name="chevron-right" size={18} color={colors.mutedForeground} />
+          </View>
+          <View style={styles.statsBlock}>
+            {stats ? (
+              <>
+                <Text style={[styles.statNumber, { color: colors.primary }]}>
+                  {stats.totalQuestions}
+                </Text>
+                <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>
+                  {stats.totalQuestions === 1 ? "question" : "questions"}
+                </Text>
+              </>
+            ) : (
+              <ActivityIndicator size="small" color={colors.primary} />
+            )}
+          </View>
+        </View>
+
+        <View style={[styles.cardActions, { borderTopColor: colors.border }]}>
+          <TouchableOpacity
+            style={[styles.actionBtn, { backgroundColor: colors.secondary }]}
+            onPress={handlePractice}
+            activeOpacity={0.75}
+          >
+            <Feather name="zap" size={14} color={colors.primary} />
+            <Text style={[styles.actionBtnText, { color: colors.primary }]}>Practice Quiz</Text>
+            {!isSubscribed && <Feather name="lock" size={12} color={colors.primary} />}
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.actionBtn, { backgroundColor: colors.primary }]}
+            onPress={handleExam}
+            activeOpacity={0.75}
+          >
+            <Feather name="list" size={14} color="#fff" />
+            <Text style={[styles.actionBtnTextWhite]}>Question Dump</Text>
+            {!isSubscribed && <Feather name="lock" size={12} color="#fff" />}
+          </TouchableOpacity>
         </View>
       </View>
-    </TouchableOpacity>
+
+      <Modal visible={showPaywall} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowPaywall(false)}>
+        <PaywallScreen
+          onClose={() => setShowPaywall(false)}
+          onSuccess={() => setShowPaywall(false)}
+        />
+      </Modal>
+    </>
   );
 }
 
@@ -81,6 +128,7 @@ export default function CertificationsScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const isWeb = Platform.OS === "web";
+  const { isSubscribed } = useSubscription();
 
   const { data: certs, isLoading, refetch } = useListCertifications(undefined, {
     query: { queryKey: ["listCertifications"] },
@@ -125,10 +173,20 @@ export default function CertificationsScreen() {
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={[styles.header, { paddingTop: topPad + 12, backgroundColor: colors.background }]}>
-        <Text style={[styles.headerTitle, { color: colors.foreground }]}>Certifications</Text>
-        <Text style={[styles.headerSubtitle, { color: colors.mutedForeground }]}>
-          Choose a certification to start studying
-        </Text>
+        <View style={styles.headerRow}>
+          <View>
+            <Text style={[styles.headerTitle, { color: colors.foreground }]}>Certifications</Text>
+            <Text style={[styles.headerSubtitle, { color: colors.mutedForeground }]}>
+              Choose a certification to study
+            </Text>
+          </View>
+          {!isSubscribed && (
+            <View style={[styles.freeBadge, { backgroundColor: colors.primary + "14" }]}>
+              <Feather name="lock" size={12} color={colors.primary} />
+              <Text style={[styles.freeBadgeText, { color: colors.primary }]}>Free Plan</Text>
+            </View>
+          )}
+        </View>
       </View>
 
       {isLoading ? (
@@ -169,6 +227,11 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
     borderBottomWidth: 0,
   },
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+  },
   headerTitle: {
     fontSize: 28,
     fontFamily: "Inter_700Bold",
@@ -178,6 +241,16 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: "Inter_400Regular",
   },
+  freeBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 10,
+    marginTop: 6,
+  },
+  freeBadgeText: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
   centered: {
     flex: 1,
     alignItems: "center",
@@ -221,12 +294,12 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
   },
   card: {
-    borderRadius: 12,
+    borderRadius: 14,
     borderWidth: 1,
     marginBottom: 10,
     overflow: "hidden",
   },
-  cardContent: {
+  cardHeader: {
     flexDirection: "row",
     alignItems: "center",
     padding: 16,
@@ -251,14 +324,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontFamily: "Inter_500Medium",
   },
-  cardRight: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  statsBlock: {
-    alignItems: "center",
-  },
+  statsBlock: { alignItems: "center" },
   statNumber: {
     fontSize: 22,
     fontFamily: "Inter_700Bold",
@@ -267,5 +333,29 @@ const styles = StyleSheet.create({
   statLabel: {
     fontSize: 10,
     fontFamily: "Inter_400Regular",
+  },
+  cardActions: {
+    flexDirection: "row",
+    gap: 8,
+    padding: 12,
+    borderTopWidth: 1,
+  },
+  actionBtn: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 10,
+    borderRadius: 10,
+  },
+  actionBtnText: {
+    fontSize: 13,
+    fontFamily: "Inter_600SemiBold",
+  },
+  actionBtnTextWhite: {
+    fontSize: 13,
+    fontFamily: "Inter_600SemiBold",
+    color: "#fff",
   },
 });

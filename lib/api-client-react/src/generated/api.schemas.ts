@@ -153,6 +153,38 @@ export interface CreateFlashcardBody {
   back: string;
 }
 
+export interface SubscriptionPlan {
+  priceId: string;
+  nickname: string;
+  unitAmount?: number | null;
+  currency: string;
+  interval?: string | null;
+  intervalCount?: number | null;
+}
+
+export interface ListPlansResponse {
+  plans: SubscriptionPlan[];
+}
+
+export interface SubscriptionStatusResponse {
+  active: boolean;
+  subscriptionId?: string | null;
+  currentPeriodEnd?: string | null;
+}
+
+export interface CreateCheckoutBody {
+  priceId: string;
+  email?: string;
+}
+
+export interface CheckoutResponse {
+  url: string | null;
+}
+
+export interface PortalResponse {
+  url: string;
+}
+
 export type ListCertificationsParams = {
 typeId?: number;
 };
