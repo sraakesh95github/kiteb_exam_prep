@@ -1,46 +1,32 @@
-import React, { createContext, useContext, useState } from "react";
+import React from "react";
+import { useUser, useAuth as useClerkAuth } from "@clerk/expo";
 
-type User = {
+export type AppUser = {
   username: string;
+  email: string;
   isAdmin: boolean;
 };
 
-type AuthContextType = {
-  user: User | null;
-  login: (username: string, password: string) => boolean;
-  logout: () => void;
-};
+export function useAuth() {
+  const { user, isLoaded } = useUser();
+  const { signOut } = useClerkAuth();
 
-const CREDENTIALS: Record<string, { password: string; isAdmin: boolean }> = {
-  admin: { password: "admin123", isAdmin: true },
-  user: { password: "user123", isAdmin: false },
-};
-
-const AuthContext = createContext<AuthContextType>({
-  user: null,
-  login: () => false,
-  logout: () => {},
-});
-
-export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-
-  const login = (username: string, password: string): boolean => {
-    const cred = CREDENTIALS[username.toLowerCase()];
-    if (!cred || cred.password !== password) return false;
-    setUser({ username: username.toLowerCase(), isAdmin: cred.isAdmin });
-    return true;
+  return {
+    user: user
+      ? ({
+          username:
+            user.firstName && user.lastName
+              ? `${user.firstName} ${user.lastName}`.trim()
+              : (user.firstName ?? user.emailAddresses[0]?.emailAddress?.split("@")[0] ?? "User"),
+          email: user.emailAddresses[0]?.emailAddress ?? "",
+          isAdmin: (user.publicMetadata as Record<string, unknown>)?.isAdmin === true,
+        } satisfies AppUser)
+      : null,
+    isLoaded,
+    logout: () => signOut(),
   };
-
-  const logout = () => setUser(null);
-
-  return (
-    <AuthContext.Provider value={{ user, login, logout }}>
-      {children}
-    </AuthContext.Provider>
-  );
 }
 
-export function useAuth() {
-  return useContext(AuthContext);
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  return <>{children}</>;
 }

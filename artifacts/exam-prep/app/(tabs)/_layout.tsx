@@ -1,35 +1,15 @@
 import { BlurView } from "expo-blur";
 import { isLiquidGlassAvailable } from "expo-glass-effect";
-import { Tabs, useRouter } from "expo-router";
+import { Tabs } from "expo-router";
 import { Icon, Label, NativeTabs } from "expo-router/unstable-native-tabs";
 import { SymbolView } from "expo-symbols";
 import { Feather } from "@expo/vector-icons";
-import React from "react";
-import { Platform, StyleSheet, TouchableOpacity, View, useColorScheme } from "react-native";
+import React, { useEffect } from "react";
+import { Platform, StyleSheet, View, useColorScheme } from "react-native";
+import { useAuth, useUser } from "@clerk/expo";
+import { setAuthTokenGetter } from "@workspace/api-client-react";
 
 import { useColors } from "@/hooks/useColors";
-import { useAuth } from "@/contexts/AuthContext";
-
-function LogoutButton() {
-  const { logout } = useAuth();
-  const router = useRouter();
-  const colors = useColors();
-
-  const handleLogout = () => {
-    logout();
-    router.replace("/login");
-  };
-
-  return (
-    <TouchableOpacity
-      onPress={handleLogout}
-      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-      style={{ marginRight: 16 }}
-    >
-      <Feather name="log-out" size={20} color={colors.mutedForeground} />
-    </TouchableOpacity>
-  );
-}
 
 function NativeTabLayout({ isAdmin }: { isAdmin: boolean }) {
   return (
@@ -41,6 +21,10 @@ function NativeTabLayout({ isAdmin }: { isAdmin: boolean }) {
       <NativeTabs.Trigger name="flashcards">
         <Icon sf={{ default: "rectangle.stack", selected: "rectangle.stack.fill" }} />
         <Label>Flashcards</Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="account">
+        <Icon sf={{ default: "person.circle", selected: "person.circle.fill" }} />
+        <Label>Account</Label>
       </NativeTabs.Trigger>
       {isAdmin && (
         <NativeTabs.Trigger name="manage">
@@ -64,12 +48,7 @@ function ClassicTabLayout({ isAdmin }: { isAdmin: boolean }) {
       screenOptions={{
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.mutedForeground,
-        headerShown: true,
-        headerStyle: {
-          backgroundColor: colors.background,
-        },
-        headerTintColor: colors.foreground,
-        headerRight: () => <LogoutButton />,
+        headerShown: false,
         tabBarStyle: {
           position: "absolute",
           backgroundColor: isIOS ? "transparent" : colors.background,
@@ -120,6 +99,18 @@ function ClassicTabLayout({ isAdmin }: { isAdmin: boolean }) {
         }}
       />
       <Tabs.Screen
+        name="account"
+        options={{
+          title: "Account",
+          tabBarIcon: ({ color }) =>
+            isIOS ? (
+              <SymbolView name="person.circle" tintColor={color} size={24} />
+            ) : (
+              <Feather name="user" size={22} color={color} />
+            ),
+        }}
+      />
+      <Tabs.Screen
         name="manage"
         options={{
           title: "Manage",
@@ -137,8 +128,13 @@ function ClassicTabLayout({ isAdmin }: { isAdmin: boolean }) {
 }
 
 export default function TabLayout() {
-  const { user } = useAuth();
-  const isAdmin = user?.isAdmin ?? false;
+  const { getToken } = useAuth();
+  const { user } = useUser();
+  const isAdmin = (user?.publicMetadata as Record<string, unknown>)?.isAdmin === true;
+
+  useEffect(() => {
+    setAuthTokenGetter(() => getToken());
+  }, [getToken]);
 
   if (isLiquidGlassAvailable()) {
     return <NativeTabLayout isAdmin={isAdmin} />;
