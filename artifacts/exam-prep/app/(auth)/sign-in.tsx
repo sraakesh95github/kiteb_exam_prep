@@ -128,7 +128,7 @@ export default function SignInScreen() {
           <View style={[styles.logoBox, { backgroundColor: colors.primary }]}>
             <Feather name="book-open" size={28} color="#ffffff" />
           </View>
-          <Text style={[styles.appName, { color: colors.foreground }]}>ExamPrep</Text>
+          <Text style={[styles.appName, { color: colors.foreground }]}>Shaghaf ExamPrep</Text>
           <Text style={[styles.tagline, { color: colors.mutedForeground }]}>
             Sharpen your certification skills
           </Text>
