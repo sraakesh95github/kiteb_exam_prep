@@ -1,11 +1,13 @@
 import { db, certificationTypesTable, certificationsTable, questionsTable, answerChoicesTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { logger } from "./logger";
+import { seedCCAFIfNeeded } from "./seed-ccaf";
 
 export async function seedIfEmpty() {
   const existing = await db.select().from(certificationTypesTable).limit(1);
   if (existing.length > 0) {
     await enrichQuestionsIfNeeded();
+    await seedCCAFIfNeeded();
     return;
   }
 
@@ -37,6 +39,7 @@ export async function seedIfEmpty() {
 
   await seedAwsSAAQuestions(awsSAA.id);
   await seedCompTIAQuestions(comptiaSecPlus.id);
+  await seedCCAFIfNeeded();
 
   logger.info("Seed data inserted successfully");
 }
