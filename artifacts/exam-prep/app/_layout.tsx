@@ -19,7 +19,9 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { SubscriptionProvider } from "@/contexts/SubscriptionContext";
 import { setBaseUrl } from "@workspace/api-client-react";
 
-setBaseUrl(`https://${process.env.EXPO_PUBLIC_DOMAIN}`);
+// Production builds use EXPO_PUBLIC_API_URL; dev uses EXPO_PUBLIC_DOMAIN
+const apiUrl = process.env.EXPO_PUBLIC_API_URL ?? `https://${process.env.EXPO_PUBLIC_DOMAIN}`;
+if (apiUrl) setBaseUrl(apiUrl);
 
 SplashScreen.preventAutoHideAsync();
 

@@ -14,7 +14,9 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": false
+      "supportsTablet": false,
+      "bundleIdentifier": "com.kiteb.examprep",
+      "buildNumber": "1"
     },
     "android": {},
     "web": {
